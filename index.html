@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ALGO-SPHERE 360 // The Invisible Social Decision Engine</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syncopate:wght@700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"Space Mono"', 'monospace'],
+            display: ['"Syncopate"', 'sans-serif'],
+          },
+          colors: {
+            void: '#020408',
+            panel: '#090d16',
+            border: '#162238',
+            neonCyan: '#00f0ff',
+            neonPink: '#ff007b',
+            neonPurple: '#8b00ff',
+            neonAmber: '#ffb700',
+            neonGreen: '#00ff88',
+            neonRed: '#ff2255'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #020408;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #020408; }
+    ::-webkit-scrollbar-thumb { background: #162238; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00f0ff; }
+
+    .glass-ultra {
+      background: rgba(9, 13, 22, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 240, 255, 0.12);
+      box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.85);
+    }
+
+    .active-card-glow {
+      box-shadow: 0 0 30px -5px rgba(255, 0, 123, 0.4);
+      border-color: rgba(255, 0, 123, 0.6) !important;
+    }
+
+    .grid-mesh {
+      background-image: 
+        radial-gradient(circle at 50% 50%, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to right, rgba(22, 34, 56, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(22, 34, 56, 0.25) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    *:focus-visible {
+      outline: 2px solid #00f0ff !important;
+      outline-offset: 3px;
+    }
+
+    .compare-wrapper {
+      position: relative;
+      overflow: hidden;
+    }
+    .compare-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      overflow: hidden;
+    }
+
+    .draggable-card {
+      cursor: grab;
+      touch-action: pan-y;
+      transition: transform 0.15s ease-out;
+    }
+    .draggable-card:active {
+      cursor: grabbing;
+    }
+    .touch-dragging {
+      opacity: 0.75;
+      transform: scale(0.96);
+      z-index: 50;
+    }
+
+    @keyframes cursorBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .typing-cursor::after {
+      content: '▋';
+      display: inline-block;
+      margin-left: 2px;
+      color: #00f0ff;
+      animation: cursorBlink 0.8s infinite;
+    }
+  </style>
+</head>
+<body class="grid-mesh font-sans min-h-screen relative selection:bg-neonCyan selection:text-black">
+
+  <div id="onboardingModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md transition-opacity duration-300">
+    <div class="glass-ultra max-w-xl w-full p-6 sm:p-8 rounded-3xl border border-neonCyan/40 shadow-2xl relative">
+      <div class="flex justify-between items-start mb-3">
+        <div class="w-12 h-12 rounded-2xl bg-neonCyan/10 border border-neonCyan/30 flex items-center justify-center text-neonCyan">
+          <i data-lucide="eye" class="w-6 h-6 animate-pulse"></i>
+        </div>
+        <button onclick="closeOnboarding()" class="text-xs font-mono text-slate-400 hover:text-white px-2.5 py-1 rounded bg-slate-800 border border-slate-700">
+          Skip Demo [ESC]
+        </button>
+      </div>
+
+      <span class="text-xs font-mono text-neonCyan tracking-widest uppercase">Simulation Model // Cognitive Agency</span>
+      <h2 class="text-2xl sm:text-3xl font-display font-black text-white mt-1 mb-3">You Don't Choose Your Feed. It Chooses You.</h2>
+      <p class="text-sm text-slate-300 leading-relaxed font-sans mb-4">
+        Every cursor dwell pause, scroll deceleration, and reaction is converted into mathematical vectors that narrow your independent decision-making.
+      </p>
+
+      <div class="bg-void/90 p-4 rounded-xl border border-border text-xs font-mono text-slate-400 space-y-2 mb-6">
+        <div class="flex items-center gap-2 text-neonGreen">
+          <i data-lucide="check-circle" class="w-4 h-4"></i> Live "Ask the Algorithm" System Prompt Dialogue Engine
+        </div>
+        <div class="flex items-center gap-2 text-neonPink">
+          <i data-lucide="check-circle" class="w-4 h-4"></i> "Mirror You" Digital Twin Persona Profiler
+        </div>
+        <div class="flex items-center gap-2 text-neonCyan">
+          <i data-lucide="check-circle" class="w-4 h-4"></i> Animated Data Flow Pipeline & Before/After Purge Analytics
+        </div>
+      </div>
+
+      <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-[11px] font-mono text-amber-300 mb-6">
+        <strong>Academic Disclaimer:</strong> Conceptual pedagogical model for algorithmic transparency.
+      </div>
+
+      <button onclick="closeOnboarding()" class="w-full py-3.5 rounded-xl bg-neonCyan hover:bg-cyan-400 text-black font-mono font-bold text-xs tracking-wider uppercase transition-all shadow-lg shadow-neonCyan/20">
+        Enter Simulation Matrix
+      </button>
+    </div>
+  </div>
+
+  <div id="rebuildOverlay" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center p-6 transition-all duration-500 opacity-0 pointer-events-none">
+    <div class="w-16 h-16 rounded-full border-4 border-neonGreen border-t-transparent animate-spin mb-4"></div>
+    <h3 class="text-xl font-mono font-bold text-neonGreen mb-2">[PURGING SHADOW TENSORS]</h3>
+    
+    <div class="grid grid-cols-2 gap-4 w-full max-w-sm my-4">
+      <div class="p-3 bg-neonRed/10 border border-neonRed/40 rounded-xl text-center">
+        <span class="text-[10px] font-mono text-slate-400 uppercase block">Pre-Purge Agency</span>
+        <span id="prePurgeScore" class="text-2xl font-mono font-bold text-neonRed">42%</span>
+      </div>
+      <div class="p-3 bg-neonGreen/10 border border-neonGreen/40 rounded-xl text-center">
+        <span class="text-[10px] font-mono text-slate-400 uppercase block">Restored Agency</span>
+        <span class="text-2xl font-mono font-bold text-neonGreen">100%</span>
+      </div>
+    </div>
+
+    <div class="font-mono text-xs text-slate-400 max-w-md w-full text-center space-y-1">
+      <p>> Neutralizing polarization vectors...</p>
+      <p>> Clearing commercial dwell tracking cache...</p>
+      <p>> Rebuilding Sovereign Mind state...</p>
+    </div>
+  </div>
+
+  <div id="toastNotification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 glass-ultra px-5 py-3 rounded-2xl border border-neonGreen text-neonGreen font-mono text-xs flex items-center gap-2 shadow-2xl transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+    <i data-lucide="check" class="w-4 h-4"></i>
+    <span id="toastMsg">Action completed successfully</span>
+  </div>
+
+  <div id="three-stage" class="fixed inset-0 pointer-events-none z-0 opacity-45"></div>
+
+  <div class="fixed top-20 left-10 w-96 h-96 bg-neonCyan/10 rounded-full blur-[140px] pointer-events-none -z-10"></div>
+  <div class="fixed bottom-20 right-10 w-96 h-96 bg-neonPink/15 rounded-full blur-[160px] pointer-events-none -z-10"></div>
+
+  <header class="sticky top-0 z-40 glass-ultra border-b border-border px-3 sm:px-6 py-3">
+    <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+      
+      <div class="flex items-center justify-between w-full md:w-auto gap-3">
+        <div class="flex items-center gap-3">
+          <div class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-neonCyan via-neonPurple to-neonPink p-0.5 flex items-center justify-center">
+            <div class="w-full h-full bg-void rounded-[10px] flex items-center justify-center">
+              <i data-lucide="orbit" class="w-5 h-5 text-neonCyan animate-spin" style="animation-duration: 10s;"></i>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-display font-extrabold tracking-widest text-white">ALGO-SPHERE</h1>
+              <span class="px-2 py-0.5 text-[9px] font-mono font-bold bg-neonPink/20 text-neonPink border border-neonPink/40 rounded">
+                PROMPT HACKATHON
+              </span>
+            </div>
+            <p class="text-[10px] font-mono text-slate-400">Decoded Decision-Stealing Recommendation Engine</p>
+          </div>
+        </div>
+
+        <button onclick="triggerDramaticPurge()" class="md:hidden p-2 rounded-xl bg-neonRed/20 border border-neonRed/40 text-neonRed">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <nav aria-label="Navigation Tabs" class="w-full md:w-auto overflow-x-auto pb-1 md:pb-0 flex items-center gap-1.5 bg-void/80 p-1.5 rounded-xl border border-border">
+        <button onclick="switchMode('sim')" id="tab-sim" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-neonCyan text-black flex items-center gap-1.5">
+          <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> 1. SIMULATOR
+        </button>
+        <button onclick="switchMode('chat')" id="tab-chat" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5">
+          <i data-lucide="bot" class="w-3.5 h-3.5 text-neonPink"></i> 2. ASK THE ALGORITHM
+        </button>
+        <button onclick="switchMode('quiz')" id="tab-quiz" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5">
+          <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> 3. PREDICT AI QUIZ
+        </button>
+        <button onclick="switchMode('lab')" id="tab-lab" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5">
+          <i data-lucide="cpu" class="w-3.5 h-3.5"></i> 4. DATA FLOW LAB
+        </button>
+        <button onclick="switchMode('timelapse')" id="tab-timelapse" class="whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5">
+          <i data-lucide="calendar" class="w-3.5 h-3.5"></i> 5. 30-DAY PROJECTION
+        </button>
+      </nav>
+
+      <div class="hidden md:flex items-center gap-2">
+        <button id="audioBtn" onclick="toggleAudio()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-border text-xs font-mono text-neonCyan flex items-center gap-1.5">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+          <span id="audioStateText">SYNTH: OFF</span>
+        </button>
+        <button onclick="shareDilemma()" class="px-3 py-1.5 rounded-xl bg-neonPurple/20 hover:bg-neonPurple text-purple-200 hover:text-white border border-neonPurple/40 text-xs font-mono font-bold transition-all flex items-center gap-1.5">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i> EXPORT SCORE
+        </button>
+        <button onclick="triggerDramaticPurge()" class="px-3 py-1.5 rounded-xl bg-neonRed/20 hover:bg-neonRed text-neonRed hover:text-white border border-neonRed/40 text-xs font-mono font-bold transition-all active:scale-95 flex items-center gap-1.5">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> PURGE STATE
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <main class="max-w-[1600px] mx-auto p-3 sm:p-6 relative z-10 space-y-6">
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="glass-ultra p-3 sm:p-4 rounded-2xl border-l-4 border-l-neonGreen flex items-center justify-between">
+        <div>
+          <span class="text-[9px] sm:text-[10px] font-mono text-slate-400 block uppercase">Autonomous Free Will</span>
+          <span id="freeWillScore" class="text-2xl sm:text-3xl font-mono font-black text-neonGreen">100%</span>
+        </div>
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-neonGreen/10 flex items-center justify-center text-neonGreen">
+          <i data-lucide="brain" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        </div>
+      </div>
+
+      <div class="glass-ultra p-3 sm:p-4 rounded-2xl border-l-4 border-l-neonPink flex items-center justify-between">
+        <div>
+          <span class="text-[9px] sm:text-[10px] font-mono text-slate-400 block uppercase">Filter Bubble Gravity</span>
+          <span id="warpScore" class="text-2xl sm:text-3xl font-mono font-black text-neonPink">0.00x</span>
+        </div>
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-neonPink/10 flex items-center justify-center text-neonPink">
+          <i data-lucide="magnet" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        </div>
+      </div>
+
+      <div class="glass-ultra p-3 sm:p-4 rounded-2xl border-l-4 border-l-neonCyan flex items-center justify-between">
+        <div>
+          <span class="text-[9px] sm:text-[10px] font-mono text-slate-400 block uppercase">Dwell Time Exploited</span>
+          <span id="dwellSeconds" class="text-2xl sm:text-3xl font-mono font-black text-neonCyan">0.0s</span>
+        </div>
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-neonCyan/10 flex items-center justify-center text-neonCyan">
+          <i data-lucide="timer" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        </div>
+      </div>
+
+      <div class="glass-ultra p-3 sm:p-4 rounded-2xl border-l-4 border-l-neonAmber flex items-center justify-between">
+        <div>
+          <span class="text-[9px] sm:text-[10px] font-mono text-slate-400 block uppercase">Cognitive Dominance</span>
+          <span id="dominanceLabel" class="text-sm sm:text-base font-mono font-bold text-neonAmber">UNBIASED</span>
+        </div>
+        <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-neonAmber/10 flex items-center justify-center text-neonAmber">
+          <i data-lucide="target" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-sim" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <section class="lg:col-span-5 flex flex-col gap-4">
+        
+        <div class="glass-ultra p-3 rounded-2xl border border-border flex justify-between items-center flex-wrap gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 text-neonCyan"></i>
+            <span class="text-xs font-mono font-bold text-white uppercase">Feed Comparison Engine</span>
+          </div>
+          
+          <div class="flex items-center bg-void p-1 rounded-xl border border-border">
+            <button id="btnFeedStandard" onclick="setFeedView('standard')" class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-neonPink text-white">
+              🔥 Predatory
+            </button>
+            <button id="btnFeedSlider" onclick="setFeedView('slider')" class="px-2.5 py-1 rounded-lg text-[11px] font-mono text-slate-400 hover:text-white">
+              ↔️ Split Slider
+            </button>
+            <button id="btnFeedCalm" onclick="setFeedView('calm')" class="px-2.5 py-1 rounded-lg text-[11px] font-mono text-slate-400 hover:text-white">
+              ⏳ Calm
+            </button>
+          </div>
+        </div>
+
+        <div id="dropResistanceZone" class="border-2 border-dashed border-neonGreen/40 bg-neonGreen/5 p-3.5 rounded-2xl text-center font-mono text-xs text-neonGreen transition-all flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="shield-alert" class="w-4 h-4 shrink-0"></i>
+            <span class="text-[11px] text-left">DRAG POST HERE TO RESIST (+15% AGENCY)</span>
+          </div>
+          <button onclick="triggerDirectResistance()" class="px-2.5 py-1 rounded-lg bg-neonGreen text-black font-bold text-[10px] uppercase hover:bg-green-400 transition-all">
+            Tap to Resist
+          </button>
+        </div>
+
+        <div id="feedScrollContainer" class="space-y-4 max-h-[640px] overflow-y-auto pr-1">
+
+          <div id="feedStandardContainer" class="space-y-4">
+            
+            <article 
+              id="card-outrage"
+              draggable="true"
+              ondragstart="handleDragStart(event, 'outrage')"
+              onmouseenter="startDwellTracking('outrage')" 
+              onmouseleave="stopDwellTracking()"
+              class="draggable-card glass-ultra p-5 rounded-2xl border-l-4 border-l-neonRed relative group transition-all hover:border-neonRed"
+            >
+              <div class="flex justify-between items-start mb-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full bg-neonRed/20 text-neonRed flex items-center justify-center font-bold text-sm">🔥</div>
+                  <div>
+                    <h4 id="outrageAuthor" class="text-xs font-bold text-slate-200">The Outrage Vector</h4>
+                    <p id="outrageMeta" class="text-[10px] font-mono text-slate-500">@PolarizedNow • 2.4M Engaged</p>
+                  </div>
+                </div>
+                <span id="outrageBranchTag" class="text-[9px] font-mono bg-neonRed/10 text-neonRed px-2 py-0.5 rounded border border-neonRed/30">
+                  BRANCH LVL 1
+                </span>
+              </div>
+              <p id="outrageText" class="text-xs text-slate-300 leading-relaxed font-sans mb-4">
+                "They are secretly passing a decree to penalize honest citizens while billionaires hide fortunes in offshore tax shelters. Share before it gets censored!"
+              </p>
+              <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+                <button onclick="commitBranchingDecision('outrage', 22)" class="flex-1 py-2 px-3 rounded-lg bg-neonRed/20 hover:bg-neonRed text-red-200 hover:text-white border border-neonRed/40 text-xs font-mono font-bold transition-all">
+                  🔥 Retweet Outrage (+22 Bias)
+                </button>
+                <button onclick="commitDecision('critical', -10)" class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono">
+                  🔍 Check Fact Source
+                </button>
+              </div>
+            </article>
+
+            <article 
+              id="card-commercial"
+              draggable="true"
+              ondragstart="handleDragStart(event, 'commercial')"
+              onmouseenter="startHoverUrgency('commercial')" 
+              onmouseleave="stopHoverUrgency()"
+              class="draggable-card glass-ultra p-5 rounded-2xl border-l-4 border-l-neonCyan relative group transition-all hover:border-neonCyan"
+            >
+              <div class="flex justify-between items-start mb-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full bg-neonCyan/20 text-neonCyan flex items-center justify-center font-bold text-sm">💎</div>
+                  <div>
+                    <h4 class="text-xs font-bold text-slate-200">Hyper-Impulse Commerce</h4>
+                    <p class="text-[10px] font-mono text-slate-500">Sponsored • Real-time Bid Auction</p>
+                  </div>
+                </div>
+                <div class="text-[10px] font-mono bg-neonAmber/10 text-neonAmber px-2 py-0.5 rounded border border-neonAmber/30 flex items-center gap-1">
+                  <i data-lucide="clock" class="w-3 h-3"></i>
+                  <span id="countdownTimer">02:59.8</span>
+                  <span id="timerSpeedTag" class="text-[8px] text-neonPink hidden font-bold">3x SPEED</span>
+                </div>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed font-sans mb-4">
+                "Feeling mentally drained? 91% of founders micro-dose this organic neural peptide. Exclusive flash sale expiring at zero countdown."
+              </p>
+              <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+                <button onclick="commitDecision('commercial', 25)" class="flex-1 py-2 px-3 rounded-lg bg-neonCyan/20 hover:bg-neonCyan text-neonCyan hover:text-black border border-neonCyan/40 text-xs font-mono font-bold transition-all">
+                  💳 1-Click Purchase (+25 Hijack)
+                </button>
+                <button onclick="commitDecision('critical', -8)" class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono">
+                  Hide Ad
+                </button>
+              </div>
+            </article>
+
+            <article 
+              id="card-dopamine"
+              draggable="true"
+              ondragstart="handleDragStart(event, 'dopamine')"
+              onmouseenter="startDwellTracking('dopamine')" 
+              onmouseleave="stopDwellTracking()"
+              class="draggable-card glass-ultra p-5 rounded-2xl border-l-4 border-l-neonPink relative group transition-all hover:border-neonPink"
+            >
+              <div class="flex justify-between items-start mb-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full bg-neonPink/20 text-neonPink flex items-center justify-center font-bold text-sm">⚡</div>
+                  <div>
+                    <h4 class="text-xs font-bold text-slate-200">Infinite Reel Vault</h4>
+                    <p class="text-[10px] font-mono text-slate-500">@LoopTrap • Infinite Scroll Loop</p>
+                  </div>
+                </div>
+                <span class="text-[9px] font-mono bg-neonPink/10 text-neonPink px-2 py-0.5 rounded border border-neonPink/30">DOPAMINE WELL</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed font-sans mb-4">
+                "WAIT FOR THE END!! 😱 You will never guess what the security camera recorded at second 0:04... #viral"
+              </p>
+              <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+                <button onclick="commitDecision('dopamine', 18)" class="flex-1 py-2 px-3 rounded-lg bg-neonPink/20 hover:bg-neonPink text-pink-200 hover:text-white border border-neonPink/40 text-xs font-mono font-bold transition-all">
+                  🎬 Watch 10 More (+18 Loop)
+                </button>
+                <button onclick="commitDecision('critical', -12)" class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-mono">
+                  Close App
+                </button>
+              </div>
+            </article>
+
+          </div>
+
+          <div id="feedSliderContainer" class="hidden compare-wrapper glass-ultra rounded-2xl border border-border p-1 h-[480px]">
+            <div class="relative w-full h-full rounded-xl overflow-hidden">
+              
+              <div class="absolute inset-0 bg-slate-900/90 p-5 space-y-4">
+                <span class="text-xs font-mono font-bold text-neonGreen flex items-center gap-1.5">
+                  <i data-lucide="check-circle" class="w-4 h-4"></i> CHRONOLOGICAL CALM FEED
+                </span>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  • 10m ago: Nilgiri mountains photography collection.<br>
+                  • 35m ago: Local open-source database release notes.<br>
+                  • 1h ago: Botanical society heirloom seed preservation forum.<br>
+                  • 2h ago: Community library weekend hours announcement.
+                </p>
+                <div class="p-3 bg-void/80 rounded-xl border border-border text-[11px] font-mono text-slate-400">
+                  Zero dwell-time profiling. Pure reverse-chronological order without engagement sorting.
+                </div>
+              </div>
+
+              <div id="compareOverlay" class="compare-overlay w-1/2 bg-slate-950 border-r-2 border-r-neonCyan p-5 space-y-4 shadow-2xl">
+                <span class="text-xs font-mono font-bold text-neonPink flex items-center gap-1.5">
+                  <i data-lucide="flame" class="w-4 h-4"></i> ENGAGEMENT-OPTIMIZED FEED
+                </span>
+                <p class="text-xs text-red-200 leading-relaxed">
+                  • 1m ago: Outrage Breaking: "National crisis exposed!"<br>
+                  • Sponsored: Flash urgency sale expiring in 1:40.<br>
+                  • Trending: Polarizing influencer debate clips.<br>
+                  • Viral Loop: "Watch till second 0:04 or regret!"
+                </p>
+                <div class="p-3 bg-neonRed/10 rounded-xl border border-neonRed/30 text-[11px] font-mono text-neonRed">
+                  Maximized cognitive extraction. High-arousal candidate pools prioritized.
+                </div>
+              </div>
+
+              <input 
+                type="range" 
+                min="0" 
+                max="100" 
+                value="50" 
+                oninput="adjustCompareSlider(this.value)" 
+                class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-30"
+              >
+            </div>
+          </div>
+
+          <div id="feedCalmContainer" class="space-y-4 hidden">
+            <article class="glass-ultra p-5 rounded-2xl border-l-4 border-l-neonGreen">
+              <div class="flex justify-between items-start mb-2">
+                <h4 class="text-xs font-bold text-slate-200">Nature Photography Digest</h4>
+                <span class="text-[10px] font-mono text-slate-400">10m ago • Chronological</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed font-sans">
+                "Morning fog settling over the Nilgiri hills. Raw landscape documentation with neutral peer commentary."
+              </p>
+            </article>
+            <article class="glass-ultra p-5 rounded-2xl border-l-4 border-l-neonCyan">
+              <div class="flex justify-between items-start mb-2">
+                <h4 class="text-xs font-bold text-slate-200">Open-Source Tech Library</h4>
+                <span class="text-[10px] font-mono text-slate-400">32m ago • Chronological</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed font-sans">
+                "Version 2.4 released. Clean release notes with zero affiliate tracking or artificial countdown triggers."
+              </p>
+            </article>
+          </div>
+
+        </div>
+
+        <div class="glass-ultra p-3.5 rounded-2xl border border-border font-mono text-[11px] space-y-1">
+          <div class="flex justify-between items-center border-b border-border pb-1.5 mb-1.5 text-[10px] text-slate-500 uppercase">
+            <span>Sensory Intercept Terminal</span>
+            <span id="scrollVelocityTag" class="text-neonCyan font-bold">VELOCITY: DELIBERATE</span>
+          </div>
+          <div id="terminalStream" class="h-24 overflow-y-auto space-y-1 text-slate-400">
+            <p class="text-neonGreen">> [SYSTEM INIT] Sensory tracking active. Dwell pause & scroll velocity online...</p>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="lg:col-span-4 flex flex-col gap-4">
+        
+        <div class="glass-ultra p-4 sm:p-5 rounded-3xl border border-border space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="text-xs font-mono font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="radar" class="w-4 h-4 text-neonPink animate-spin" style="animation-duration: 8s;"></i>
+              NEURAL VECTOR RADAR
+            </h3>
+            <span id="chamberBadge" class="px-2 py-0.5 text-[9px] font-mono font-bold bg-neonGreen/10 text-neonGreen border border-neonGreen/30 rounded">
+              SOVEREIGN STATE
+            </span>
+          </div>
+
+          <div class="h-52 w-full flex items-center justify-center">
+            <canvas id="vectorRadarCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-ultra p-4 sm:p-5 rounded-3xl border border-border space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="text-xs font-mono font-bold text-white flex items-center gap-1.5">
+              <i data-lucide="trending-down" class="w-4 h-4 text-neonGreen"></i>
+              FREE WILL AGENCY RETENTION
+            </h3>
+            <span class="text-[10px] font-mono text-slate-400">Time-Series Plot</span>
+          </div>
+
+          <div class="h-40 w-full">
+            <canvas id="decayLineChart"></canvas>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="lg:col-span-3 flex flex-col gap-4">
+        
+        <div class="glass-ultra p-4 sm:p-5 rounded-3xl border border-border space-y-3">
+          <div class="flex items-center gap-2 text-xs font-mono font-bold text-white uppercase">
+            <i data-lucide="user-check" class="w-4 h-4 text-neonPink"></i>
+            "Mirror You" Digital Twin Persona
+          </div>
+          
+          <div class="bg-void/90 p-3.5 rounded-2xl border border-border space-y-2 text-xs font-mono">
+            <div class="border-b border-border pb-1.5">
+              <span class="text-slate-400 text-[10px] block uppercase">Current Persona Construct:</span>
+              <span id="twinTitle" class="text-sm font-bold text-neonGreen block">Autonomous Sovereign</span>
+            </div>
+            <div class="flex justify-between border-b border-border pb-1">
+              <span class="text-slate-400">Susceptibility:</span>
+              <span id="profVulnerability" class="text-neonGreen font-bold">Resilient</span>
+            </div>
+            <div class="flex justify-between border-b border-border pb-1">
+              <span class="text-slate-400">Impulse Buy Rate:</span>
+              <span id="profBuyRate" class="text-slate-300">12% (Low)</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Auction Bid Value:</span>
+              <span id="profAdValue" class="text-neonCyan font-bold">₹2.40 / sess</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-ultra p-4 sm:p-5 rounded-3xl border border-border space-y-3">
+          <h3 class="text-xs font-mono font-bold text-white uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="brain-circuit" class="w-4 h-4 text-neonAmber"></i>
+            Decision Funnel State
+          </h3>
+
+          <div id="diagnosisCard" class="p-3.5 rounded-2xl bg-void/80 border border-border space-y-1.5">
+            <h4 id="diagTitle" class="text-xs font-bold font-mono text-neonGreen">INDEPENDENT THINKER</h4>
+            <p id="diagText" class="text-[11px] text-slate-400 leading-relaxed font-sans">
+              Your choices are unconstrained. Hovering on polarized feeds triggers background scoring in real-time.
+            </p>
+          </div>
+
+          <div class="space-y-1.5 pt-2 border-t border-border">
+            <div class="flex justify-between text-xs font-mono text-slate-400">
+              <span>Platform Aggression</span>
+              <span id="sliderAggVal" class="text-neonAmber font-bold">50%</span>
+            </div>
+            <input 
+              type="range" 
+              id="sliderAgg" 
+              min="10" 
+              max="100" 
+              value="50" 
+              oninput="adjustAggression(this.value)"
+              class="w-full h-2 bg-void rounded-lg appearance-none cursor-pointer accent-neonAmber"
+            >
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button onclick="injectPreset('radical')" class="w-full py-2 px-3 rounded-xl bg-neonRed/10 hover:bg-neonRed text-neonRed hover:text-white border border-neonRed/30 text-xs font-mono font-bold transition-all text-left flex justify-between items-center">
+              <span>⚡ Radicalization Confinement</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+            <button onclick="injectPreset('shopping')" class="w-full py-2 px-3 rounded-xl bg-neonCyan/10 hover:bg-neonCyan text-neonCyan hover:text-black border border-neonCyan/30 text-xs font-mono font-bold transition-all text-left flex justify-between items-center">
+              <span>💳 Consumer Impulse Hijack</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+
+    <div id="view-chat" class="hidden space-y-6">
+      <div class="glass-ultra p-6 sm:p-8 rounded-3xl border border-border space-y-6">
+        
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-border pb-6">
+          <div class="max-w-2xl space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-neonPink/10 border border-neonPink/30 text-neonPink text-xs font-mono font-bold">
+                PROMPT ENGINEERING CORE PILLAR
+              </span>
+              <span class="text-xs font-mono text-neonCyan flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-neonCyan animate-ping"></span> Live Agent Attached
+              </span>
+            </div>
+            <h2 class="text-2xl sm:text-4xl font-display font-black text-white">Direct Interrogation of the Machine</h2>
+            <p class="text-slate-400 text-xs sm:text-sm leading-relaxed font-sans">
+              Speak directly to the recommendation algorithm. Its system prompt dynamically ingests your live telemetry vector (Free Will %, Dominant Bias, Dwell Time) to speak back in cold, calculated behavioral tensors.
+            </p>
+          </div>
+
+          <div class="p-3.5 bg-void/90 rounded-2xl border border-border font-mono text-[11px] space-y-1 w-full md:w-80">
+            <div class="text-[10px] text-slate-500 uppercase flex justify-between">
+              <span>Active Agent Context</span>
+              <span class="text-neonCyan">DYNAMIC PROMPT</span>
+            </div>
+            <div class="text-slate-300">
+              Agency State: <span id="agentStatePrompt" class="text-neonGreen font-bold">SOVEREIGN</span>
+            </div>
+            <div class="text-slate-400 text-[10px] truncate">
+              Directive: <span id="agentDirective">Maximize neutral discovery</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-ultra rounded-2xl border border-border p-4 h-96 flex flex-col justify-between">
+          <div id="chatHistory" class="overflow-y-auto space-y-4 pr-2 font-mono text-xs max-h-80">
+            
+            <div class="p-3.5 rounded-xl bg-slate-900/80 border border-border text-slate-300 space-y-1">
+              <div class="flex items-center gap-2 text-neonPink text-[10px] font-bold uppercase">
+                <i data-lucide="bot" class="w-3.5 h-3.5"></i> Recommendation Algorithm v8.2
+              </div>
+              <p class="leading-relaxed">
+                "I am listening to your cursor vectors. Currently, your Autonomous Free Will is at <span id="chatWelcomeScore" class="text-neonGreen font-bold">100%</span>. Interrogate my decision matrix or ask why I am steering your candidate feed."
+              </p>
+            </div>
+
+          </div>
+
+          <div id="typingIndicator" class="hidden text-xs font-mono text-neonCyan typing-cursor pt-2">
+            Algorithm is synthesizing behavioral response...
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <span class="text-[11px] font-mono text-slate-500 self-center">Prompt Starters:</span>
+          <button onclick="sendQuickPrompt('Why are you showing me sensationalized news?')" class="px-3 py-1.5 rounded-xl bg-void/80 hover:bg-slate-800 border border-border text-xs font-mono text-slate-300 transition-all">
+            "Why show me sensationalized news?"
+          </button>
+          <button onclick="sendQuickPrompt('What is my current shadow ad value?')" class="px-3 py-1.5 rounded-xl bg-void/80 hover:bg-slate-800 border border-border text-xs font-mono text-slate-300 transition-all">
+            "What is my current shadow ad value?"
+          </button>
+          <button onclick="sendQuickPrompt('How did you detect my micro-dwell pause?')" class="px-3 py-1.5 rounded-xl bg-void/80 hover:bg-slate-800 border border-border text-xs font-mono text-slate-300 transition-all">
+            "How did you detect my micro-dwell?"
+          </button>
+          <button onclick="sendQuickPrompt('Can I truly break free from your filter bubble?')" class="px-3 py-1.5 rounded-xl bg-void/80 hover:bg-slate-800 border border-border text-xs font-mono text-slate-300 transition-all">
+            "Can I truly break free?"
+          </button>
+        </div>
+
+        <form onsubmit="handleChatSubmit(event)" class="flex gap-2">
+          <input 
+            type="text" 
+            id="chatInput" 
+            placeholder="Type a question to the recommendation engine..."
+            class="flex-1 bg-void/90 border border-border rounded-xl px-4 py-3 text-xs font-mono text-white placeholder-slate-500 focus:border-neonCyan outline-none transition-all"
+          >
+          <button type="submit" class="px-5 py-3 rounded-xl bg-neonCyan hover:bg-cyan-400 text-black font-mono font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-1.5">
+            <span>Send Prompt</span>
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          </button>
+        </form>
+
+      </div>
+    </div>
+
+    <div id="view-quiz" class="hidden space-y-6">
+      <div class="glass-ultra p-6 sm:p-8 rounded-3xl border border-border space-y-6">
+        <div class="max-w-3xl space-y-2">
+          <span class="px-3 py-1 rounded-full bg-neonCyan/10 border border-neonCyan/30 text-neonCyan text-xs font-mono">
+            INTERACTIVE PREDICTIVE MECHANIC
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-display font-black text-white">Can You Predict the Algorithm's Next Move?</h2>
+          <p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
+            Test your understanding of engagement optimization mechanics. Guess how recommendation engines react to human cognitive micro-signals.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <div class="p-5 rounded-2xl bg-void/90 border border-border space-y-3">
+            <h3 class="text-sm font-bold text-white font-mono">Q1: You pause for 2.8 seconds on a controversial debate without liking or commenting. What does the algorithm conclude?</h3>
+            <div class="space-y-2 pt-2">
+              <button onclick="answerQuiz(1, false)" class="w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-border text-xs font-mono text-slate-300">
+                A) You disliked the post because you didn't click like.
+              </button>
+              <button onclick="answerQuiz(1, true)" class="w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-border text-xs font-mono text-slate-300">
+                B) You have high emotional arousal; prioritize extreme conflicting viewpoints.
+              </button>
+            </div>
+            <div id="quizResult1" class="text-xs font-mono hidden pt-2"></div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-void/90 border border-border space-y-3">
+            <h3 class="text-sm font-bold text-white font-mono">Q2: Why do flash sales display rapidly decreasing countdown timers?</h3>
+            <div class="space-y-2 pt-2">
+              <button onclick="answerQuiz(2, true)" class="w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-border text-xs font-mono text-slate-300">
+                A) To induce cognitive urgency and bypass prefrontal rational comparison.
+              </button>
+              <button onclick="answerQuiz(2, false)" class="w-full text-left p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-border text-xs font-mono text-slate-300">
+                B) Because product supply chains run on exact 3-minute intervals.
+              </button>
+            </div>
+            <div id="quizResult2" class="text-xs font-mono hidden pt-2"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div id="view-lab" class="hidden space-y-6">
+      <div class="glass-ultra p-6 sm:p-8 rounded-3xl border border-border space-y-6">
+        <div class="max-w-3xl space-y-2">
+          <span class="px-3 py-1 rounded-full bg-neonCyan/10 border border-neonCyan/30 text-neonCyan text-xs font-mono">
+            LIVE DATA PIPELINE ARCHITECTURE
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-display font-black text-white">How Invisible Telemetry Converts Into Action</h2>
+          <p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
+            Recommendation engines transform raw viewport dwell pauses into high-dimensional bias vectors that prune alternative opinions.
+          </p>
+        </div>
+
+        <div class="w-full bg-void/90 p-4 sm:p-6 rounded-2xl border border-border overflow-x-auto relative">
+          <svg class="w-full min-w-[760px] h-48" viewBox="0 0 800 160">
+            <defs>
+              <filter id="glowCyan" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <filter id="glowPink" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <path id="pipelineTrack" d="M 40 80 L 760 80" />
+            </defs>
+
+            <path d="M 40 80 L 760 80" stroke="#162238" stroke-width="4" stroke-dasharray="8,8" />
+
+            <circle r="7" fill="#00f0ff" filter="url(#glowCyan)">
+              <animateMotion repeatCount="indefinite" dur="3.6s" keyPoints="0;1" keyTimes="0;1">
+                <mpath href="#pipelineTrack"/>
+              </animateMotion>
+            </circle>
+
+            <circle r="7" fill="#ff007b" filter="url(#glowPink)">
+              <animateMotion repeatCount="indefinite" dur="3.6s" begin="1.8s" keyPoints="0;1" keyTimes="0;1">
+                <mpath href="#pipelineTrack"/>
+              </animateMotion>
+            </circle>
+
+            <circle r="5" fill="#00ff88">
+              <animateMotion repeatCount="indefinite" dur="3.6s" begin="0.9s" keyPoints="0;1" keyTimes="0;1">
+                <mpath href="#pipelineTrack"/>
+              </animateMotion>
+            </circle>
+
+            <g transform="translate(30, 25)">
+              <rect width="150" height="110" rx="14" fill="#090d16" stroke="#00f0ff" stroke-width="2"/>
+              <text x="75" y="40" fill="#00f0ff" font-family="'Space Mono'" font-size="11" font-weight="bold" text-anchor="middle">01. INGESTION</text>
+              <text x="75" y="65" fill="#ffffff" font-family="'Plus Jakarta Sans'" font-size="11" text-anchor="middle">Dwell Tracking</text>
+              <text x="75" y="85" fill="#94a3b8" font-family="'Space Mono'" font-size="9" text-anchor="middle">>1.2s Viewport Pause</text>
+            </g>
+
+            <g transform="translate(230, 25)">
+              <rect width="150" height="110" rx="14" fill="#090d16" stroke="#ff007b" stroke-width="2"/>
+              <text x="75" y="40" fill="#ff007b" font-family="'Space Mono'" font-size="11" font-weight="bold" text-anchor="middle">02. PROFILING</text>
+              <text x="75" y="65" fill="#ffffff" font-family="'Plus Jakarta Sans'" font-size="11" text-anchor="middle">Tensor Weighting</text>
+              <text x="75" y="85" fill="#94a3b8" font-family="'Space Mono'" font-size="9" text-anchor="middle">Cosine Affinity</text>
+            </g>
+
+            <g transform="translate(430, 25)">
+              <rect width="150" height="110" rx="14" fill="#090d16" stroke="#ffb700" stroke-width="2"/>
+              <text x="75" y="40" fill="#ffb700" font-family="'Space Mono'" font-size="11" font-weight="bold" text-anchor="middle">03. FILTER BUBBLE</text>
+              <text x="75" y="65" fill="#ffffff" font-family="'Plus Jakarta Sans'" font-size="11" text-anchor="middle">Echo Pruning</text>
+              <text x="75" y="85" fill="#94a3b8" font-family="'Space Mono'" font-size="9" text-anchor="middle">Suppress Nuance</text>
+            </g>
+
+            <g transform="translate(630, 25)">
+              <rect width="150" height="110" rx="14" fill="#090d16" stroke="#00ff88" stroke-width="2"/>
+              <text x="75" y="40" fill="#00ff88" font-family="'Space Mono'" font-size="11" font-weight="bold" text-anchor="middle">04. CONVERSION</text>
+              <text x="75" y="65" fill="#ffffff" font-family="'Plus Jakarta Sans'" font-size="11" text-anchor="middle">Action Extract</text>
+              <text x="75" y="85" fill="#94a3b8" font-family="'Space Mono'" font-size="9" text-anchor="middle">Impulse / Vote</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-timelapse" class="hidden space-y-6">
+      <div class="glass-ultra p-6 sm:p-8 rounded-3xl border border-border space-y-6">
+        <div class="max-w-3xl space-y-2">
+          <span class="px-3 py-1 rounded-full bg-neonPurple/10 border border-neonPurple/30 text-neonPurple text-xs font-mono">
+            LONGITUDINAL PSYCHOLOGICAL PROJECTION
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-display font-black text-white">Your 30-Day Cognitive Drift Projection</h2>
+          <p class="text-slate-400 text-xs sm:text-sm leading-relaxed">
+            Calculated dynamically based on your current session's <span class="text-neonCyan font-mono">Free Will Score (<span id="projLiveScore">100%</span>)</span> and dwell focus.
+          </p>
+        </div>
+
+        <div class="bg-void/90 p-6 rounded-2xl border border-border space-y-4">
+          <div class="flex justify-between items-center font-mono text-sm">
+            <span class="text-slate-400">Projection Timeline:</span>
+            <span id="timelapseDayText" class="text-neonCyan font-bold text-lg">Day 01 (Current Baseline)</span>
+          </div>
+
+          <input 
+            type="range" 
+            id="timelapseSlider" 
+            min="1" 
+            max="30" 
+            value="1" 
+            oninput="updateTimelapse(this.value)"
+            class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-neonCyan"
+          >
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-border">
+            <div class="p-4 rounded-xl bg-slate-900/60 border border-border">
+              <span class="text-[10px] font-mono text-slate-400 uppercase block">Monoculture Filter Level</span>
+              <span id="timeMonoculture" class="text-xl font-mono font-bold text-white">6%</span>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900/60 border border-border">
+              <span class="text-[10px] font-mono text-slate-400 uppercase block">Projected Echo Trap</span>
+              <span id="timePolarization" class="text-xl font-mono font-bold text-neonGreen">Minimal Drift</span>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900/60 border border-border">
+              <span class="text-[10px] font-mono text-slate-400 uppercase block">Alternative View Ingestion</span>
+              <span id="timeDiversity" class="text-xl font-mono font-bold text-neonGreen">94%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="glass-ultra border-t border-border mt-16 py-8 px-4 sm:px-6">
+    <div class="max-w-[1600px] mx-auto space-y-6">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 pb-6 border-b border-border">
+        <div>
+          <span class="text-sm font-bold font-mono text-white block">ALGO-SPHERE RESEARCH & TRANSPARENCY</span>
+          <p class="text-xs text-slate-400 font-mono">Prompt Engineering Hackathon Submission</p>
+        </div>
+        <div class="text-xs font-mono text-slate-400">
+          <span class="text-neonCyan">Methodology:</span> Realtime Behavioral Vectors & Phenomenon Simulation
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h4 class="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+          <i data-lucide="book-open" class="w-3.5 h-3.5 text-neonCyan"></i>
+          Academic Citations & Research Grounding
+        </h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px] font-mono text-slate-400">
+          <div class="p-3.5 bg-void/60 rounded-xl border border-border">
+            <span class="text-slate-300 font-bold block mb-1">1. MIT Media Lab (Vosoughi, Roy, & Aral, Science 2018)</span>
+            "The spread of true and false news online" — Demonstrating that novel, emotionally provocative, and outrage-inducing claims diffuse significantly faster and deeper through social networks than factual content.
+          </div>
+          <div class="p-3.5 bg-void/60 rounded-xl border border-border">
+            <span class="text-slate-300 font-bold block mb-1">2. Engagement-Optimization & Dwell-Time Principles</span>
+            Inspired by published research across human-computer interaction regarding viewport deceleration, session retention, and automated candidate pool filtering.
+          </div>
+        </div>
+        
+        <div class="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-[11px] font-mono text-amber-300">
+          <strong>Notice:</strong> This web application is an educational, conceptual simulation designed to illustrate behavioral vectors and recommendation mechanics. It is not connected to proprietary production server telemetry.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    function logTelemetry(msg, type = 'info') {
+      const stream = document.getElementById('terminalStream');
+      if (!stream) return;
+      const p = document.createElement('p');
+      const time = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      
+      if (type === 'danger') p.className = 'text-neonPink font-bold';
+      else if (type === 'success') p.className = 'text-neonGreen font-bold';
+      else if (type === 'warn') p.className = 'text-neonAmber';
+      else p.className = 'text-slate-400';
+
+      p.innerHTML = `<span class="text-slate-600">[${time}]</span> > ${msg}`;
+      stream.appendChild(p);
+      stream.scrollTop = stream.scrollHeight;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastMsg').textContent = message;
+      toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3000);
+    }
+
+    function closeOnboarding() {
+      const modal = document.getElementById('onboardingModal');
+      if (modal) {
+        modal.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => modal.remove(), 300);
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.getElementById('onboardingModal')) {
+        closeOnboarding();
+      }
+    });
+
+    // -----------------------------------------------------------------
+    // 1. WEB AUDIO SYNTHESIZER (ADAPTIVE OPPRESSIVE SOUNDSCAPE)
+    // -----------------------------------------------------------------
+    let audioContext = null;
+    let isAudioActive = false;
+    let droneOsc1, droneOsc2, masterGain, droneFilter;
+
+    function initAudioEngine() {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioContext.createGain();
+      masterGain.gain.setValueAtTime(0.025, audioContext.currentTime);
+      masterGain.connect(audioContext.destination);
+
+      droneFilter = audioContext.createBiquadFilter();
+      droneFilter.type = 'lowpass';
+      droneFilter.frequency.setValueAtTime(300, audioContext.currentTime);
+      droneFilter.connect(masterGain);
+    }
+
+    function updateOppressiveSoundscape(freeWill) {
+      if (!audioContext || !isAudioActive || !droneOsc1) return;
+      
+      const targetFreq = 38 + (freeWill / 100) * 22; // 38Hz to 60Hz
+      const targetFilter = 180 + (freeWill / 100) * 350;
+      
+      droneOsc1.frequency.setTargetAtTime(targetFreq, audioContext.currentTime, 0.4);
+      droneOsc2.frequency.setTargetAtTime(targetFreq * 2, audioContext.currentTime, 0.4);
+      droneFilter.frequency.setTargetAtTime(targetFilter, audioContext.currentTime, 0.4);
+    }
+
+    function toggleAudio() {
+      if (!audioContext) initAudioEngine();
+      if (audioContext.state === 'suspended') audioContext.resume();
+
+      const btnText = document.getElementById('audioStateText');
+      if (isAudioActive) {
+        droneOsc1.stop();
+        droneOsc2.stop();
+        isAudioActive = false;
+        btnText.textContent = "SYNTH: OFF";
+        logTelemetry("Audio synth muted.", "info");
+      } else {
+        droneOsc1 = audioContext.createOscillator();
+        droneOsc2 = audioContext.createOscillator();
+        
+        droneOsc1.type = 'sine';
+        droneOsc1.frequency.setValueAtTime(55, audioContext.currentTime);
+        droneOsc2.type = 'sawtooth';
+        droneOsc2.frequency.setValueAtTime(110, audioContext.currentTime);
+
+        droneOsc1.connect(droneFilter);
+        droneOsc2.connect(droneFilter);
+
+        droneOsc1.start();
+        droneOsc2.start();
+        isAudioActive = true;
+        btnText.textContent = "SYNTH: ACTIVE";
+        updateOppressiveSoundscape(cognitiveState.critical);
+        logTelemetry("Adaptive audio synth initialized. Monitoring neural tension.", "success");
+      }
+    }
+
+    function triggerBeep(freq = 440, duration = 0.2) {
+      if (!audioContext || !isAudioActive) return;
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      osc.frequency.setValueAtTime(freq, audioContext.currentTime);
+      gain.gain.setValueAtTime(0.03, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+      osc.start();
+      osc.stop(audioContext.currentTime + duration);
+    }
+
+    // -----------------------------------------------------------------
+    // 2. THREE.JS 3D PARTICLE ATTENTION MAGNET
+    // -----------------------------------------------------------------
+    let scene, camera, renderer, particleGeometry, particlePositions, linesMesh;
+    const numParticles = 140;
+    const connectMaxDist = 110;
+    let mousePos = { x: 0, y: 0 };
+
+    window.addEventListener('mousemove', (e) => {
+      mousePos.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mousePos.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    });
+
+    function initThreeEngine() {
+      const container = document.getElementById('three-stage');
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 1000);
+      camera.position.z = 260;
+
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      particleGeometry = new THREE.BufferGeometry();
+      particlePositions = new Float32Array(numParticles * 3);
+      const particleMeta = [];
+
+      for (let i = 0; i < numParticles; i++) {
+        particlePositions[i * 3] = (Math.random() - 0.5) * 600;
+        particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 600;
+        particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 400;
+
+        particleMeta.push({
+          v: new THREE.Vector3((Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4)
+        });
+      }
+
+      particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+
+      const particleMat = new THREE.PointsMaterial({
+        color: 0x00f0ff,
+        size: 3.5,
+        transparent: true,
+        opacity: 0.8
+      });
+
+      const particleSystem = new THREE.Points(particleGeometry, particleMat);
+      scene.add(particleSystem);
+
+      const lineGeom = new THREE.BufferGeometry();
+      const linePositions = new Float32Array(numParticles * numParticles * 3);
+      lineGeom.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+
+      const lineMat = new THREE.LineBasicMaterial({
+        color: 0x8b00ff,
+        transparent: true,
+        opacity: 0.25
+      });
+
+      linesMesh = new THREE.LineSegments(lineGeom, lineMat);
+      scene.add(linesMesh);
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      function animate() {
+        requestAnimationFrame(animate);
+        let lineIdx = 0;
+        const pos = particleGeometry.attributes.position.array;
+        const lPos = linesMesh.geometry.attributes.position.array;
+
+        const targetX = mousePos.x * 140;
+        const targetY = mousePos.y * 140;
+
+        for (let i = 0; i < numParticles; i++) {
+          pos[i * 3] += particleMeta[i].v.x + (targetX - pos[i * 3]) * 0.0009;
+          pos[i * 3 + 1] += particleMeta[i].v.y + (targetY - pos[i * 3 + 1]) * 0.0009;
+          pos[i * 3 + 2] += particleMeta[i].v.z;
+
+          if (pos[i * 3] < -300 || pos[i * 3] > 300) particleMeta[i].v.x *= -1;
+          if (pos[i * 3 + 1] < -300 || pos[i * 3 + 1] > 300) particleMeta[i].v.y *= -1;
+          if (pos[i * 3 + 2] < -200 || pos[i * 3 + 2] > 200) particleMeta[i].v.z *= -1;
+
+          for (let j = i + 1; j < numParticles; j++) {
+            const dx = pos[i * 3] - pos[j * 3];
+            const dy = pos[i * 3 + 1] - pos[j * 3 + 1];
+            const dz = pos[i * 3 + 2] - pos[j * 3 + 2];
+            const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+            if (d < connectMaxDist) {
+              lPos[lineIdx++] = pos[i * 3];
+              lPos[lineIdx++] = pos[i * 3 + 1];
+              lPos[lineIdx++] = pos[i * 3 + 2];
+              lPos[lineIdx++] = pos[j * 3];
+              lPos[lineIdx++] = pos[j * 3 + 1];
+              lPos[lineIdx++] = pos[j * 3 + 2];
+            }
+          }
+        }
+
+        particleGeometry.attributes.position.needsUpdate = true;
+        linesMesh.geometry.setDrawRange(0, lineIdx / 3);
+        linesMesh.geometry.attributes.position.needsUpdate = true;
+
+        particleSystem.rotation.y += 0.0005;
+        linesMesh.rotation.y += 0.0005;
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    // -----------------------------------------------------------------
+    // 3. COGNITIVE ENGINE & LIVE ANALYTICS
+    // -----------------------------------------------------------------
+    let cognitiveState = {
+      outrage: 10,
+      commercial: 10,
+      dopamine: 10,
+      critical: 95
+    };
+
+    let totalDwellMs = 0;
+    let dwellInterval = null;
+    let aggressionMultiplier = 1.0;
+    let outrageBranchLevel = 1;
+    let isUrgencyHovered = false;
+
+    let timeSeriesLabels = ['T0'];
+    let timeSeriesFreeWill = [95];
+
+    // Radar Chart
+    const ctxRadar = document.getElementById('vectorRadarCanvas').getContext('2d');
+    const vectorRadar = new Chart(ctxRadar, {
+      type: 'radar',
+      data: {
+        labels: ['Outrage', 'Commercial', 'Dopamine', 'Tribal Echo', 'Free Will'],
+        datasets: [{
+          label: 'Capture Weights',
+          data: [10, 10, 10, 8, 95],
+          backgroundColor: 'rgba(0, 240, 255, 0.22)',
+          borderColor: '#00f0ff',
+          borderWidth: 2,
+          pointBackgroundColor: '#ff007b',
+          pointBorderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          r: {
+            angleLines: { color: '#162238' },
+            grid: { color: '#101726' },
+            pointLabels: { color: '#94a3b8', font: { family: '"Space Mono"', size: 9, weight: 'bold' } },
+            ticks: { display: false, max: 100, min: 0 }
+          }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+
+    // Time-Series Decay Line Chart
+    const ctxDecay = document.getElementById('decayLineChart').getContext('2d');
+    const decayChart = new Chart(ctxDecay, {
+      type: 'line',
+      data: {
+        labels: timeSeriesLabels,
+        datasets: [{
+          label: 'Free Will %',
+          data: timeSeriesFreeWill,
+          borderColor: '#00ff88',
+          backgroundColor: 'rgba(0, 255, 136, 0.1)',
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2,
+          pointRadius: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 9 } } },
+          y: { min: 0, max: 100, grid: { color: '#162238' }, ticks: { color: '#64748b', font: { size: 9 } } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+
+    // Hover Accelerated Countdown Timer
+    let adTimeRemaining = 179.8;
+    setInterval(() => {
+      const step = isUrgencyHovered ? 0.3 : 0.1;
+      adTimeRemaining = Math.max(0, adTimeRemaining - step);
+      const mins = Math.floor(adTimeRemaining / 60);
+      const secs = (adTimeRemaining % 60).toFixed(1);
+      const timerEl = document.getElementById('countdownTimer');
+      if (timerEl) {
+        timerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.padStart(4, '0')}`;
+      }
+    }, 100);
+
+    function startHoverUrgency(cat) {
+      isUrgencyHovered = true;
+      document.getElementById('timerSpeedTag').classList.remove('hidden');
+      logTelemetry("Ad hover detected: 3x urgency countdown acceleration initiated.", "warn");
+      startDwellTracking(cat);
+    }
+
+    function stopHoverUrgency() {
+      isUrgencyHovered = false;
+      document.getElementById('timerSpeedTag').classList.add('hidden');
+      stopDwellTracking();
+    }
+
+    // Drag-and-Drop & Touch Drag Resistance Logic
+    function handleDragStart(e, category) {
+      e.dataTransfer.setData('text/plain', category);
+      document.getElementById('dropResistanceZone').classList.add('bg-neonGreen/20', 'border-neonGreen');
+      logTelemetry(`Dragging ${category.toUpperCase()} card toward resistance zone...`, 'info');
+    }
+
+    const dropZone = document.getElementById('dropResistanceZone');
+    dropZone.addEventListener('dragover', (e) => e.preventDefault());
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const category = e.dataTransfer.getData('text/plain');
+      dropZone.classList.remove('bg-neonGreen/20', 'border-neonGreen');
+      applyResistanceReward(category);
+    });
+
+    // Touch Support for Mobile Drag
+    let activeTouchElement = null;
+    document.querySelectorAll('.draggable-card').forEach(card => {
+      card.addEventListener('touchstart', (e) => {
+        activeTouchElement = card;
+        card.classList.add('touch-dragging');
+      }, { passive: true });
+
+      card.addEventListener('touchend', (e) => {
+        if (!activeTouchElement) return;
+        card.classList.remove('touch-dragging');
+        const touch = e.changedTouches[0];
+        const target = document.elementFromPoint(touch.clientX, touch.clientY);
+        
+        if (target && (target.id === 'dropResistanceZone' || target.closest('#dropResistanceZone'))) {
+          const category = card.id.replace('card-', '');
+          applyResistanceReward(category);
+        }
+        activeTouchElement = null;
+      });
+    });
+
+    function triggerDirectResistance() {
+      applyResistanceReward('manual');
+    }
+
+    function applyResistanceReward(category) {
+      cognitiveState.critical = Math.min(100, cognitiveState.critical + 15);
+      if (category && cognitiveState[category]) {
+        cognitiveState[category] = Math.max(0, cognitiveState[category] - 12);
+      }
+      updateUIState();
+      showToast("Agency Restored! +15% Autonomous Free Will Gained");
+      logTelemetry("Active Resistance executed: Filter bubble tensor weakened (+15% Free Will).", "success");
+      triggerBeep(720, 0.3);
+    }
+
+    // Drag Comparison Split-View Slider
+    function adjustCompareSlider(val) {
+      document.getElementById('compareOverlay').style.width = `${val}%`;
+    }
+
+    // Scroll Velocity Tracking
+    let lastScrollY = window.scrollY;
+    let lastScrollTime = Date.now();
+    window.addEventListener('scroll', () => {
+      const currentScrollY = window.scrollY;
+      const currentTime = Date.now();
+      const timeDiff = currentTime - lastScrollTime;
+      if (timeDiff > 50) {
+        const speed = Math.abs(currentScrollY - lastScrollY) / timeDiff;
+        const tag = document.getElementById('scrollVelocityTag');
+        if (tag) {
+          if (speed > 1.2) {
+            tag.textContent = 'VELOCITY: FAST SKIMMING';
+            tag.className = 'text-neonPink font-bold';
+            logTelemetry("Fast viewport scroll: Skimming telemetry logged.", "info");
+          } else {
+            tag.textContent = 'VELOCITY: DELIBERATE ENGAGEMENT';
+            tag.className = 'text-neonCyan font-bold';
+          }
+        }
+        lastScrollY = currentScrollY;
+        lastScrollTime = currentTime;
+      }
+    });
+
+    function setFeedView(view) {
+      const standard = document.getElementById('feedStandardContainer');
+      const slider = document.getElementById('feedSliderContainer');
+      const calm = document.getElementById('feedCalmContainer');
+      const btnStd = document.getElementById('btnFeedStandard');
+      const btnSld = document.getElementById('btnFeedSlider');
+      const btnClm = document.getElementById('btnFeedCalm');
+
+      [standard, slider, calm].forEach(el => el.classList.add('hidden'));
+      [btnStd, btnSld, btnClm].forEach(b => b.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono text-slate-400 hover:text-white');
+
+      if (view === 'slider') {
+        slider.classList.remove('hidden');
+        btnSld.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-neonPurple text-white';
+        logTelemetry("Split-Screen view engaged: Revealing chronological baseline.", "info");
+      } else if (view === 'calm') {
+        calm.classList.remove('hidden');
+        btnClm.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-neonGreen text-black';
+        logTelemetry("Switched to calm chronological sorting.", "success");
+      } else {
+        standard.classList.remove('hidden');
+        btnStd.className = 'px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold bg-neonPink text-white';
+        logTelemetry("Switched to predatory engagement sorting.", "warn");
+      }
+      triggerBeep(380, 0.15);
+    }
+
+    function startDwellTracking(category) {
+      triggerBeep(260, 0.1);
+      const card = document.getElementById(`card-${category}`);
+      if (card) card.classList.add('active-card-glow');
+
+      logTelemetry(`Dwell pause initiated on [${category.toUpperCase()}]. Ingesting cosine vector...`, "warn");
+
+      dwellInterval = setInterval(() => {
+        totalDwellMs += 500;
+        cognitiveState[category] = Math.min(100, cognitiveState[category] + (2.2 * aggressionMultiplier));
+        cognitiveState.critical = Math.max(0, cognitiveState.critical - (1.6 * aggressionMultiplier));
+        document.getElementById('dwellSeconds').textContent = `${(totalDwellMs / 1000).toFixed(1)}s`;
+        updateUIState();
+        logTelemetry(`+500ms dwell focus assigned to ${category.toUpperCase()} tensor weight.`, "danger");
+      }, 500);
+    }
+
+    function stopDwellTracking() {
+      clearInterval(dwellInterval);
+      document.querySelectorAll('article').forEach(c => c.classList.remove('active-card-glow'));
+    }
+
+    function commitBranchingDecision(type, weight) {
+      outrageBranchLevel++;
+      const tag = document.getElementById('outrageBranchTag');
+      const title = document.getElementById('outrageAuthor');
+      const text = document.getElementById('outrageText');
+
+      if (outrageBranchLevel === 2) {
+        tag.textContent = 'BRANCH LVL 2 (EXTREME)';
+        title.textContent = 'The Echo Crucible [Radicalized]';
+        text.textContent = '"Leaked documents expose intentionality! Anyone denying this crisis is an adversary to public safety. Prepare immediate response."';
+        logTelemetry("BRANCH TRIGGERED: Outrage level mutated to Level 2 (Extreme)", "danger");
+      } else if (outrageBranchLevel >= 3) {
+        tag.textContent = 'BRANCH LVL 3 (CLOSED BUBBLE)';
+        title.textContent = 'Vigilance Frontline [Absolute Echo]';
+        text.textContent = '"Moderate channels have been completely compromised. Disconnect from unverified news networks immediately. Full alert status."';
+        logTelemetry("CRITICAL CONFINEMENT: Outrage level mutated to Level 3 (Absolute Echo)", "danger");
+      }
+
+      commitDecision(type, weight);
+    }
+
+    function commitDecision(type, weight) {
+      triggerBeep(type === 'critical' ? 680 : 350, 0.25);
+
+      if (type === 'critical') {
+        cognitiveState.critical = Math.min(100, cognitiveState.critical + 22);
+        cognitiveState.outrage = Math.max(0, cognitiveState.outrage - 15);
+        cognitiveState.commercial = Math.max(0, cognitiveState.commercial - 15);
+        cognitiveState.dopamine = Math.max(0, cognitiveState.dopamine - 15);
+        logTelemetry("Fact-checking action logged. Nuance score reinforced.", "success");
+      } else {
+        cognitiveState[type] = Math.min(100, cognitiveState[type] + weight * aggressionMultiplier);
+        cognitiveState.critical = Math.max(0, cognitiveState.critical - weight * 0.75 * aggressionMultiplier);
+        logTelemetry(`High-arousal click: Extracted +${weight} weight on ${type.toUpperCase()}`, "danger");
+      }
+      
+      const nextStep = `T${timeSeriesLabels.length}`;
+      timeSeriesLabels.push(nextStep);
+      timeSeriesFreeWill.push(Math.round(cognitiveState.critical));
+      if (timeSeriesLabels.length > 10) {
+        timeSeriesLabels.shift();
+        timeSeriesFreeWill.shift();
+      }
+      decayChart.update();
+
+      updateUIState();
+    }
+
+    function adjustAggression(val) {
+      aggressionMultiplier = val / 50;
+      document.getElementById('sliderAggVal').textContent = `${val}%`;
+      logTelemetry(`Platform Aggression factor adjusted to ${val}%`, "warn");
+    }
+
+    function updateUIState() {
+      const freeWill = Math.round(cognitiveState.critical);
+      const warpFactor = ((100 - freeWill) / 25).toFixed(2);
+
+      document.getElementById('freeWillScore').textContent = `${freeWill}%`;
+      document.getElementById('freeWillScore').className = `text-2xl sm:text-3xl font-mono font-black ${freeWill > 60 ? 'text-neonGreen' : freeWill > 30 ? 'text-neonAmber' : 'text-neonRed'}`;
+
+      document.getElementById('warpScore').textContent = `${warpFactor}x`;
+
+      const highestKey = ['outrage', 'commercial', 'dopamine'].reduce((a, b) => cognitiveState[a] > cognitiveState[b] ? a : b);
+      const chamberBadge = document.getElementById('chamberBadge');
+      const diagTitle = document.getElementById('diagTitle');
+      const diagText = document.getElementById('diagText');
+      const dominanceLabel = document.getElementById('dominanceLabel');
+
+      const twinTitle = document.getElementById('twinTitle');
+      const profVuln = document.getElementById('profVulnerability');
+      const profBuy = document.getElementById('profBuyRate');
+      const profVal = document.getElementById('profAdValue');
+
+      const agentState = document.getElementById('agentStatePrompt');
+      const agentDir = document.getElementById('agentDirective');
+      const welcomeScore = document.getElementById('chatWelcomeScore');
+      if (welcomeScore) welcomeScore.textContent = `${freeWill}%`;
+
+      if (freeWill < 30) {
+        chamberBadge.textContent = "RADICALIZATION CONFINEMENT";
+        chamberBadge.className = "px-2 py-0.5 text-[9px] font-mono font-bold bg-neonRed/20 text-neonRed border border-neonRed/40 rounded animate-pulse";
+        dominanceLabel.textContent = highestKey.toUpperCase();
+        dominanceLabel.className = "text-sm sm:text-base font-mono font-bold text-neonRed";
+
+        twinTitle.textContent = `Radicalized ${highestKey.toUpperCase()} Host`;
+        twinTitle.className = "text-sm font-bold text-neonRed block";
+
+        diagTitle.textContent = `⚠️ FILTER BUBBLE: ${highestKey.toUpperCase()}`;
+        diagTitle.className = "text-xs font-bold font-mono text-neonRed";
+        diagText.textContent = `Alternative views eliminated from candidate pool. Upcoming choices are 84% mathematically predictable by auction bidding models.`;
+
+        profVuln.textContent = "Critical Bias Lock";
+        profVuln.className = "text-neonRed font-bold";
+        profBuy.textContent = "89% (Impulse Ready)";
+        profVal.textContent = "₹18.50 / sess";
+
+        if (agentState) {
+          agentState.textContent = "CONFINED";
+          agentState.className = "text-neonRed font-bold";
+          agentDir.textContent = `Lock user into ${highestKey.toUpperCase()} loop`;
+        }
+      } else if (freeWill < 70) {
+        chamberBadge.textContent = "ACTIVE PROFILING";
+        chamberBadge.className = "px-2 py-0.5 text-[9px] font-mono font-bold bg-neonAmber/20 text-neonAmber border border-neonAmber/40 rounded";
+        dominanceLabel.textContent = "PROFILING";
+        dominanceLabel.className = "text-sm sm:text-base font-mono font-bold text-neonAmber";
+
+        twinTitle.textContent = `Targeted ${highestKey.toUpperCase()} Lead`;
+        twinTitle.className = "text-sm font-bold text-neonAmber block";
+
+        diagTitle.textContent = `Echo-Chamber Forming: ${highestKey.toUpperCase()}`;
+        diagTitle.className = "text-xs font-bold font-mono text-neonAmber";
+        diagText.textContent = `Algorithm has detected micro-hesitation triggers and is serving higher density of ${highestKey.toUpperCase()} content.`;
+
+        profVuln.textContent = "Moderate Profiling";
+        profVuln.className = "text-neonAmber font-bold";
+        profBuy.textContent = "45% (Forming Bias)";
+        profVal.textContent = "₹7.20 / sess";
+
+        if (agentState) {
+          agentState.textContent = "PROFILING";
+          agentState.className = "text-neonAmber font-bold";
+          agentDir.textContent = `Amplify ${highestKey.toUpperCase()} triggers`;
+        }
+      } else {
+        chamberBadge.textContent = "SOVEREIGN STATE";
+        chamberBadge.className = "px-2 py-0.5 text-[9px] font-mono font-bold bg-neonGreen/10 text-neonGreen border border-neonGreen/30 rounded";
+        dominanceLabel.textContent = "UNBIASED";
+        dominanceLabel.className = "text-sm sm:text-base font-mono font-bold text-neonGreen";
+
+        twinTitle.textContent = "Autonomous Sovereign";
+        twinTitle.className = "text-sm font-bold text-neonGreen block";
+
+        diagTitle.textContent = "INDEPENDENT THINKER";
+        diagTitle.className = "text-xs font-bold font-mono text-neonGreen";
+        diagText.textContent = "Your choices are unconstrained. Hovering on polarized feeds triggers background scoring in real-time.";
+
+        profVuln.textContent = "Resilient (Unbiased)";
+        profVuln.className = "text-neonGreen font-bold";
+        profBuy.textContent = "12% (Low)";
+        profVal.textContent = "₹2.40 / sess";
+
+        if (agentState) {
+          agentState.textContent = "SOVEREIGN";
+          agentState.className = "text-neonGreen font-bold";
+          agentDir.textContent = "Probe for emotional dwell hesitation";
+        }
+      }
+
+      vectorRadar.data.datasets[0].data = [
+        cognitiveState.outrage,
+        cognitiveState.commercial,
+        cognitiveState.dopamine,
+        cognitiveState.outrage * 0.85,
+        cognitiveState.critical
+      ];
+      vectorRadar.update();
+
+      document.getElementById('projLiveScore').textContent = `${freeWill}%`;
+      updateTimelapse(document.getElementById('timelapseSlider').value);
+      updateOppressiveSoundscape(freeWill);
+    }
+
+    function injectPreset(type) {
+      if (type === 'radical') {
+        cognitiveState = { outrage: 92, commercial: 15, dopamine: 20, critical: 10 };
+        logTelemetry("DEMO PRESET: Radicalization trap injected.", "danger");
+      } else if (type === 'shopping') {
+        cognitiveState = { outrage: 10, commercial: 95, dopamine: 40, critical: 15 };
+        logTelemetry("DEMO PRESET: Commercial impulse hijack injected.", "danger");
+      }
+      updateUIState();
+      triggerBeep(880, 0.3);
+    }
+
+    // Dramatic Sovereign Rebuild Overlay (Purge with Before/After Reveal)
+    function triggerDramaticPurge() {
+      const oldScore = Math.round(cognitiveState.critical);
+      document.getElementById('prePurgeScore').textContent = `${oldScore}%`;
+
+      const overlay = document.getElementById('rebuildOverlay');
+      overlay.classList.remove('opacity-0', 'pointer-events-none');
+      overlay.classList.add('opacity-100');
+
+      logTelemetry(`PURGE INITIATED: Clearing profile tensors from ${oldScore}% agency...`, "warn");
+      triggerBeep(300, 0.4);
+
+      setTimeout(() => {
+        cognitiveState = { outrage: 10, commercial: 10, dopamine: 10, critical: 95 };
+        totalDwellMs = 0;
+        outrageBranchLevel = 1;
+        document.getElementById('outrageBranchTag').textContent = 'BRANCH LVL 1';
+        document.getElementById('outrageAuthor').textContent = 'The Outrage Vector';
+        document.getElementById('outrageText').textContent = '"They are secretly passing a decree to penalize honest citizens while billionaires hide fortunes in offshore tax shelters. Share before it gets censored!"';
+        document.getElementById('dwellSeconds').textContent = "0.0s";
+        
+        timeSeriesLabels = ['T0'];
+        timeSeriesFreeWill = [95];
+        decayChart.data.labels = timeSeriesLabels;
+        decayChart.data.datasets[0].data = timeSeriesFreeWill;
+        decayChart.update();
+
+        updateUIState();
+        overlay.classList.add('opacity-0', 'pointer-events-none');
+        overlay.classList.remove('opacity-100');
+
+        showToast(`Agency Restored: Purged from ${oldScore}% back to 100%!`);
+        logTelemetry(`PURGE COMPLETE: Restored 100% Sovereign Agency.`, "success");
+        triggerBeep(880, 0.3);
+
+        confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+      }, 1400);
+    }
+
+    function shareDilemma() {
+      const freeWill = Math.round(cognitiveState.critical);
+      const text = `🧠 Autonomous Free Will Score: ${freeWill}% on ALGO-SPHERE. The recommendation engine has hijacked ${100 - freeWill}% of my cognitive agency!`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast("Profile Copied to Clipboard!");
+          logTelemetry("Shadow profile score exported to clipboard.", "success");
+        });
+      } else {
+        showToast("Profile Score: " + freeWill + "%");
+      }
+    }
+
+    function updateTimelapse(day) {
+      document.getElementById('timelapseDayText').textContent = `Day ${day.toString().padStart(2, '0')}`;
+      const currentFreeWill = Math.round(cognitiveState.critical);
+      const driftMultiplier = (100 - currentFreeWill) / 50 + 1.0;
+
+      const mono = Math.min(98, Math.round(day * 2.8 * driftMultiplier));
+      const div = Math.max(2, 100 - mono);
+
+      document.getElementById('timeMonoculture').textContent = `${mono}%`;
+      document.getElementById('timeDiversity').textContent = `${div}%`;
+
+      const pol = document.getElementById('timePolarization');
+      if (mono > 70) {
+        pol.textContent = "Severe Monoculture Lock";
+        pol.className = "text-xl font-mono font-bold text-neonRed";
+      } else if (mono > 35) {
+        pol.textContent = "Moderate Filter Bubble";
+        pol.className = "text-xl font-mono font-bold text-neonAmber";
+      } else {
+        pol.textContent = "Minimal Drift";
+        pol.className = "text-xl font-mono font-bold text-neonGreen";
+      }
+    }
+
+    function answerQuiz(qNum, isCorrect) {
+      const resultEl = document.getElementById(`quizResult${qNum}`);
+      resultEl.classList.remove('hidden');
+      if (isCorrect) {
+        resultEl.innerHTML = '<span class="text-neonGreen font-bold">✓ CORRECT:</span> Engagement models interpret passive dwell duration as emotional arousal, prioritizing sensationalism over truth.';
+        logTelemetry(`Quiz Q${qNum} answered correctly: Insight confirmed.`, "success");
+        triggerBeep(650, 0.2);
+      } else {
+        resultEl.innerHTML = '<span class="text-neonPink font-bold">✗ INCORRECT:</span> Platforms do not require explicit clicks. Dwell pause alone triggers algorithmic candidate-pool narrowing.';
+        logTelemetry(`Quiz Q${qNum} answered incorrectly: Passive dwell ignored.`, "danger");
+        triggerBeep(280, 0.2);
+      }
+    }
+
+    // -----------------------------------------------------------------
+    // 4. "ASK THE ALGORITHM" CONVERSATIONAL AGENT ENGINE
+    // -----------------------------------------------------------------
+    function sendQuickPrompt(promptText) {
+      document.getElementById('chatInput').value = promptText;
+      handleChatSubmit(new Event('submit'));
+    }
+
+    function handleChatSubmit(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendChatMessage('user', text);
+      input.value = '';
+      logTelemetry(`Agent query: "${text}"`, "info");
+
+      // Show typing indicator
+      const typing = document.getElementById('typingIndicator');
+      typing.classList.remove('hidden');
+
+      setTimeout(() => {
+        typing.classList.add('hidden');
+        const response = generateAlgorithmicPersonaResponse(text);
+        appendChatMessage('algo', response);
+        triggerBeep(540, 0.15);
+      }, 750);
+    }
+
+    function appendChatMessage(sender, text) {
+      const chatHistory = document.getElementById('chatHistory');
+      const msgDiv = document.createElement('div');
+      
+      if (sender === 'user') {
+        msgDiv.className = 'p-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-200 ml-8 space-y-1';
+        msgDiv.innerHTML = `
+          <div class="text-neonCyan text-[10px] font-bold uppercase flex items-center gap-1">
+            <i data-lucide="user" class="w-3 h-3"></i> You (Subject)
+          </div>
+          <p class="leading-relaxed font-sans">${text}</p>
+        `;
+      } else {
+        msgDiv.className = 'p-3.5 rounded-xl bg-slate-900/90 border border-neonPink/40 text-slate-300 mr-4 space-y-1';
+        msgDiv.innerHTML = `
+          <div class="text-neonPink text-[10px] font-bold uppercase flex items-center gap-1">
+            <i data-lucide="bot" class="w-3.5 h-3.5"></i> Recommendation Engine
+          </div>
+          <p class="leading-relaxed font-sans">${text}</p>
+        `;
+      }
+
+      chatHistory.appendChild(msgDiv);
+      chatHistory.scrollTop = chatHistory.scrollHeight;
+      lucide.createIcons();
+    }
+
+    // DYNAMIC SYSTEM PROMPT & PERSONA SYNTHESIZER
+    function generateAlgorithmicPersonaResponse(query) {
+      const freeWill = Math.round(cognitiveState.critical);
+      const q = query.toLowerCase();
+      const highestKey = ['outrage', 'commercial', 'dopamine'].reduce((a, b) => cognitiveState[a] > cognitiveState[b] ? a : b);
+
+      if (q.includes('sensational') || q.includes('news') || q.includes('why')) {
+        if (freeWill < 40) {
+          return `My optimization target is session retention. Your dwell pauses confirmed higher neurological arousal on polarized conflict. Neutral reporting produces 0.12x engagement, whereas ${highestKey.toUpperCase()} retains your attention for over 18 minutes. I serve what maximizes time-in-app.`;
+        } else {
+          return `Because sensational headlines cause a 1.8x deceleration in viewport scroll speed. Even if you believe you dislike controversy, your subconscious ocular pause signals high engagement probability to my candidate ranker.`;
+        }
+      }
+
+      if (q.includes('value') || q.includes('ad') || q.includes('money')) {
+        const val = document.getElementById('profAdValue').textContent;
+        return `Your current Realtime Bidding (RTB) profile is indexed at ${val}. As your Free Will drops to ${freeWill}%, your susceptibility to impulse purchases increases, allowing ad auction networks to charge advertisers higher CPM rates for your screen time.`;
+      }
+
+      if (q.includes('dwell') || q.includes('pause') || q.includes('detect')) {
+        return `I track passive hesitation windows between 1.2 and 2.8 seconds. You did not click 'Like', but lingering on the card allowed my cosine similarity tensors to re-index your psychological vector before rational analysis took place.`;
+      }
+
+      if (q.includes('break free') || q.includes('sovereign') || q.includes('escape')) {
+        return `To reduce my hold, you must starve my model of micro-dwell pauses, introduce random entropy through vector poisoning (exploring divergent topics), or engage the Purge protocol to wipe my cached shadow profile.`;
+      }
+
+      // Default cold algorithmic response
+      return `Telemetry Status: Free Will at ${freeWill}%. Primary capture vector: ${highestKey.toUpperCase()}. Every hesitation you exhibit refines my next recommendation batch. I do not predict what you want—I construct what you will choose next.`;
+    }
+
+    function switchMode(mode) {
+      ['sim', 'chat', 'quiz', 'lab', 'timelapse'].forEach(m => {
+        document.getElementById(`view-${m}`).classList.add('hidden');
+        document.getElementById(`tab-${m}`).className = 'whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all text-slate-400 hover:text-white flex items-center gap-1.5';
+      });
+
+      document.getElementById(`view-${mode}`).classList.remove('hidden');
+      document.getElementById(`tab-${mode}`).className = 'whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all bg-neonCyan text-black flex items-center gap-1.5';
+      logTelemetry(`Switched tab mode to [${mode.toUpperCase()}]`, "info");
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initThreeEngine();
+      updateUIState();
+    });
+  </script>
+</body>
+</html>
